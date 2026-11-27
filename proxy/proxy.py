@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proxy local: récupère le transcript d'une vidéo YouTube et le fait résumer par DeepSeek.
+"""Proxy local: récupère le transcript d'une vidéo YouTube et le fait résumer par un LLM (API compatible OpenAI).
 
 La clé API reste dans .env et ne quitte jamais cette machine côté navigateur.
 Fonctionnement asynchrone: POST /summarize crée un job, GET /job/<id> donne l'avancement.
@@ -40,11 +40,17 @@ load_env(Path(__file__).with_name(".env"))
 
 import transcript  # noqa: E402  (après load_env: lit les variables d'environnement)
 
-API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+def _env(name: str, legacy: str, default: str = "") -> str:
+    """Variable LLM_* ; l'ancien nom DEEPSEEK_* reste accepté pour ne pas casser les .env existants."""
+    return os.environ.get(name) or os.environ.get(legacy) or default
+
+
+# N'importe quel fournisseur compatible OpenAI (/chat/completions): DeepSeek, OpenAI, Ollama, Hermes…
+API_KEY = _env("LLM_API_KEY", "DEEPSEEK_API_KEY")
 PROXY_TOKEN = os.environ.get("PROXY_TOKEN", "")
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "")
-MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
-API_URL = os.environ.get("DEEPSEEK_API_URL", "https://api.deepseek.com/chat/completions")
+MODEL = _env("LLM_MODEL", "DEEPSEEK_MODEL", "deepseek-chat")
+API_URL = _env("LLM_API_URL", "DEEPSEEK_API_URL", "https://api.deepseek.com/chat/completions")
 HOST = "127.0.0.1"  # jamais 0.0.0.0
 PORT = int(os.environ.get("PROXY_PORT", "8787"))
 
@@ -84,7 +90,7 @@ def build_messages(d: dict, text: str) -> list:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
-def call_deepseek(d: dict, text: str) -> str:
+def call_llm(d: dict, text: str) -> str:
     payload = json.dumps({"model": MODEL, "messages": build_messages(d, text), "stream": False}).encode()
     req = urllib.request.Request(
         API_URL, data=payload,
@@ -94,9 +100,9 @@ def call_deepseek(d: dict, text: str) -> str:
         with urllib.request.urlopen(req, timeout=180) as r:
             return json.loads(r.read())["choices"][0]["message"]["content"]
     except urllib.error.HTTPError as e:
-        raise UpstreamError(f"DeepSeek HTTP {e.code}")
+        raise UpstreamError(f"API LLM HTTP {e.code}")
     except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError) as e:
-        raise UpstreamError(f"erreur DeepSeek: {type(e).__name__}")
+        raise UpstreamError(f"erreur API LLM: {type(e).__name__}")
 
 
 def update_job(job_id: str, **fields) -> None:
@@ -109,8 +115,8 @@ def run_job(job_id: str, data: dict) -> None:
         text = transcript.get_transcript(
             data["url"], lambda msg: update_job(job_id, status="running", message=msg)
         )
-        update_job(job_id, message="Résumé par DeepSeek…")
-        update_job(job_id, status="done", message="Terminé", summary=call_deepseek(data, text))
+        update_job(job_id, message="Génération du résumé…")
+        update_job(job_id, status="done", message="Terminé", summary=call_llm(data, text))
     except (transcript.TranscriptError, UpstreamError) as e:
         update_job(job_id, status="error", error=str(e))
     except Exception as e:  # ne jamais laisser un job bloqué
@@ -212,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     if not API_KEY:
-        sys.exit("DEEPSEEK_API_KEY manquante (voir .env.example)")
+        sys.exit("LLM_API_KEY manquante (voir .env.example)")
     if len(PROXY_TOKEN) < 16:
         sys.exit("PROXY_TOKEN manquant ou trop court (>= 16 caractères)")
     print(f"Proxy sur http://{HOST}:{PORT}  modèle={MODEL}  origin={ALLOWED_ORIGIN or 'toute extension'}", flush=True)

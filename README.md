@@ -1,14 +1,15 @@
 # YT Summarizer (Brave)
 
 Extension Brave/Chromium (MV3): un bouton « Résumer » sur YouTube envoie l'URL de la vidéo
-à un proxy local, qui récupère le transcript et le fait résumer par DeepSeek.
+à un proxy local, qui récupère le transcript et le fait résumer par un LLM via une API
+compatible OpenAI (DeepSeek par défaut, mais aussi OpenAI, Ollama, un agent local…).
 La clé API reste dans `proxy/.env`, jamais dans le navigateur.
 
 ```
 YouTube (content.js) -> background.js -> proxy local (127.0.0.1:8787)
                                            1. sous-titres via yt-dlp
                                            2. sinon audio -> faster-whisper (CPU)
-                                           3. résumé via DeepSeek
+                                           3. résumé via l'API LLM (format OpenAI)
 ```
 
 Le proxy fonctionne par jobs: `POST /summarize` renvoie un id, l'extension interroge `GET /job/<id>`
@@ -22,7 +23,8 @@ toutes les 2 s et affiche l'avancement.
    python3 -m venv .venv
    .venv/bin/pip install yt-dlp faster-whisper
    cp .env.example .env && chmod 600 .env
-   # renseigne DEEPSEEK_API_KEY, PROXY_TOKEN et ALLOWED_ORIGIN
+   # renseigne LLM_API_KEY, PROXY_TOKEN et ALLOWED_ORIGIN
+   # (optionnel: LLM_API_URL et LLM_MODEL pour un autre fournisseur que DeepSeek)
    .venv/bin/python proxy.py
    ```
    `ffmpeg` n'est pas requis pour Whisper (décodage via PyAV), mais utile à yt-dlp pour certains formats.
@@ -37,7 +39,7 @@ Garde yt-dlp à jour (`.venv/bin/pip install -U yt-dlp`): YouTube change souvent
 - Le proxy écoute sur `127.0.0.1` uniquement.
 - Il refuse toute requête dont l'`Origin` n'est pas `ALLOWED_ORIGIN` ou dont le token est faux.
 - Seules les URLs YouTube sont acceptées; l'URL est reconstruite à partir de l'ID vidéo avant d'appeler yt-dlp.
-- Utilise une clé DeepSeek dédiée avec une limite de dépense.
+- Utilise une clé d'API dédiée avec une limite de dépense.
 
 ## Limites
 
