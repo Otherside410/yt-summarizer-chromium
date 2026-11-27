@@ -1,0 +1,4 @@
+yt-dlp
+faster-whisper
+# PyAV >= 17 est incompatible avec faster-whisper 1.2 (TypeError: unexpected keyword 'metadata_errors')
+av<17
