@@ -1,0 +1,30 @@
+/* Même apparence que les boutons natifs de YouTube (pilule grise) */
+#ytsum-btn {
+  flex: none; align-self: center; margin: 0 8px;
+  height: 36px; padding: 0 16px; border: 0; border-radius: 18px;
+  background: rgba(255, 255, 255, .1); color: #f1f1f1;
+  font: 500 14px/36px Roboto, Arial, sans-serif; cursor: pointer;
+}
+#ytsum-btn:hover { background: rgba(255, 255, 255, .2); }
+#ytsum-btn:disabled { opacity: .5; cursor: wait; }
+/* Carte intégrée sous le titre, même look que la description de YouTube */
+#ytsum-panel {
+  position: relative; box-sizing: border-box; width: 100%;
+  margin: 12px 0; padding: 12px 40px 12px 12px;
+  background: rgba(255, 255, 255, .1); color: #f1f1f1; border-radius: 12px;
+  font: 400 14px/20px Roboto, Arial, sans-serif;
+}
+#ytsum-panel .ytsum-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+#ytsum-panel .ytsum-error { color: #ff6b6b; }
+#ytsum-panel a.ytsum-ts { color: #3ea6ff; font-weight: 500; text-decoration: none; cursor: pointer; }
+#ytsum-panel a.ytsum-ts:hover { text-decoration: underline; }
+#ytsum-panel .ytsum-close {
+  position: absolute; top: 6px; right: 10px; background: none; border: 0;
+  color: #aaa; font-size: 20px; line-height: 1; cursor: pointer;
+}
+#ytsum-panel .ytsum-close:hover { color: #fff; }
+/* Repli si la page YouTube a une structure inattendue */
+#ytsum-panel.ytsum-floating {
+  position: fixed; right: 20px; bottom: 20px; z-index: 99999;
+  width: 420px; max-height: 60vh; overflow: auto; background: #181818; border: 1px solid #3f3f3f;
+}

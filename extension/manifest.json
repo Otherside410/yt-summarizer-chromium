@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "YT Summarizer",
+  "version": "0.1.0",
+  "description": "Résume la vidéo YouTube en cours en un clic via un proxy local DeepSeek.",
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1:8787/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true }
+}
