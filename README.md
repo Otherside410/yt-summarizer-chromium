@@ -1,7 +1,8 @@
-# YT Summarizer (Brave)
+# YT Summarizer
 
-Extension Brave/Chromium : un bouton **Résumer** sous une vidéo YouTube génère un résumé avec
-**timecodes cliquables**, affiché juste avant la description.
+Extension pour **navigateurs basés sur Chromium** (Brave, Chrome, Edge, Vivaldi, Opera, Chromium…) :
+un bouton **Résumer** sous une vidéo YouTube génère un résumé avec **timecodes cliquables**,
+affiché juste avant la description.
 
 Le résumé est écrit par un LLM accessible via une **API compatible OpenAI** (DeepSeek par défaut,
 mais aussi OpenAI, Ollama, un agent local…). Une extension est donc accompagnée d'un petit
@@ -10,11 +11,11 @@ programme local, le **proxy**, qui fait le gros du travail.
 ## Comment ça marche
 
 ```
-Brave (extension)  ──URL de la vidéo──▶  Proxy local (127.0.0.1:8787)
+Navigateur (extension)  ──URL de la vidéo──▶  Proxy local (127.0.0.1:8787)
                                            1. récupère les sous-titres (yt-dlp)
                                            2. sinon : télécharge l'audio et le transcrit (Whisper, CPU)
                                            3. envoie le transcript à l'API LLM  ──▶  LLM
-Brave (extension)  ◀──résumé + timecodes──  Proxy local
+Navigateur (extension)  ◀──résumé + timecodes──  Proxy local
 ```
 
 ### Pourquoi un proxy ?
@@ -37,7 +38,8 @@ seule requête longue serait coupée par le navigateur.
 
 ## Prérequis
 
-- **Brave** (ou tout navigateur Chromium) avec le mode développeur pour les extensions.
+- Un **navigateur basé sur Chromium** (Brave, Chrome, Edge, Vivaldi, Opera…) avec le mode développeur
+  pour les extensions. Firefox et Safari ne sont pas pris en charge.
 - **Python 3.9+** (testé avec 3.14) avec le module `venv`.
 - Une **clé d'API** pour un service compatible OpenAI. Crée une clé **dédiée** à ce projet et, si le
   fournisseur le permet, fixe une limite de dépense.
@@ -48,8 +50,8 @@ seule requête longue serait coupée par le navigateur.
 ### 1. Récupérer le projet
 
 ```bash
-git clone https://github.com/Otherside410/yt-summarizer-brave.git
-cd yt-summarizer-brave
+git clone https://github.com/Otherside410/yt-summarizer-chromium.git
+cd yt-summarizer-chromium
 ```
 
 ### 2. Installer le proxy
@@ -63,9 +65,18 @@ python3 -m venv .venv
 `requirements.txt` installe `yt-dlp`, `faster-whisper` et épingle `av<17` (PyAV 17+ est incompatible avec
 faster-whisper). Ne l'installe pas à la main sans cette contrainte, Whisper planterait.
 
-### 3. Charger l'extension dans Brave
+### 3. Charger l'extension dans le navigateur
 
-1. Ouvre `brave://extensions`.
+1. Ouvre la page des extensions de ton navigateur :
+
+   | Navigateur | Adresse |
+   |---|---|
+   | Brave | `brave://extensions` |
+   | Chrome / Chromium | `chrome://extensions` |
+   | Edge | `edge://extensions` |
+   | Vivaldi | `vivaldi://extensions` |
+   | Opera | `opera://extensions` |
+
 2. Active **Mode développeur** (en haut à droite).
 3. Clique sur **Charger l'extension non empaquetée** et choisis le dossier **`extension/`** du projet
    (pas la racine : c'est là que se trouve `manifest.json`).
@@ -106,7 +117,7 @@ Laisse ce terminal ouvert (voir plus bas pour un démarrage automatique).
 
 ### 6. Configurer l'extension
 
-Clic droit sur l'icône de l'extension → **Options** (ou `brave://extensions` → Détails → Options) :
+Clic droit sur l'icône de l'extension → **Options** (ou page des extensions → Détails → Options) :
 
 | Champ | Valeur |
 |---|---|
@@ -168,8 +179,8 @@ le relance à chaque connexion. Exemple `~/.config/systemd/user/yt-summarizer-pr
 Description=YT Summarizer proxy
 
 [Service]
-WorkingDirectory=%h/yt-summarizer-brave/proxy
-ExecStart=%h/yt-summarizer-brave/proxy/.venv/bin/python proxy.py
+WorkingDirectory=%h/yt-summarizer-chromium/proxy
+ExecStart=%h/yt-summarizer-chromium/proxy/.venv/bin/python proxy.py
 Restart=on-failure
 
 [Install]
@@ -194,7 +205,7 @@ journalctl --user -u yt-summarizer-proxy -f      # voir les logs
 | `API LLM HTTP 401` | Clé d'API invalide ou expirée. |
 | `API LLM HTTP 402` | Solde insuffisant chez le fournisseur. |
 | `Vidéo trop longue pour la transcription locale` | Pas de sous-titres et durée > `MAX_DURATION_MIN`. |
-| Le bouton n'apparaît pas | Recharge l'extension (↻ dans `brave://extensions`), puis Ctrl+Shift+R sur la page. |
+| Le bouton n'apparaît pas | Recharge l'extension (↻ sur la page des extensions), puis Ctrl+Shift+R sur la page. |
 
 YouTube change souvent : garde yt-dlp à jour avec `.venv/bin/pip install -U yt-dlp`.
 
@@ -212,7 +223,9 @@ YouTube change souvent : garde yt-dlp à jour avec `.venv/bin/pip install -U yt-
 - Whisper tourne sur **CPU** (CTranslate2 ne gère pas ROCm) : une vidéo sans sous-titres prend plusieurs minutes.
 - Les lives en cours et les vidéos privées ou restreintes ne sont pas gérés.
 - Les timecodes ont une précision d'environ 20 secondes.
-- Testé sur Linux avec Brave ; non testé sous macOS ni Windows.
+- Testé uniquement sous Linux avec **Brave**. Les autres navigateurs Chromium devraient fonctionner (même API
+  d'extensions Manifest V3) mais ne sont pas testés, pas plus que macOS et Windows.
+- Firefox et Safari ne sont pas pris en charge.
 
 ## Licence
 
