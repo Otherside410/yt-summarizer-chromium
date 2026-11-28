@@ -2,7 +2,8 @@
 
 Extension pour **navigateurs basés sur Chromium** (Brave, Chrome, Edge, Vivaldi, Opera, Chromium…) :
 un bouton **Résumer** sous une vidéo YouTube génère un résumé avec **timecodes cliquables**,
-affiché juste avant la description.
+affiché juste avant la description. Tu peux ensuite **poser des questions sur la vidéo** au même LLM,
+dans une conversation qui garde le contexte.
 
 Le résumé est écrit par un LLM accessible via une **API compatible OpenAI** (DeepSeek par défaut,
 mais aussi OpenAI, Ollama, un agent local…). Une extension est donc accompagnée d'un petit
@@ -31,7 +32,7 @@ Une extension de navigateur ne peut pas faire seule ce qu'il faut ici :
 Le proxy est un script Python (bibliothèque standard + `yt-dlp` + `faster-whisper`) qui tourne
 **uniquement sur ta machine** (`127.0.0.1`). **Il doit être lancé pour que l'extension fonctionne.**
 
-Il fonctionne par jobs : `POST /summarize` crée un job et renvoie son id, puis l'extension interroge
+Il fonctionne par jobs : `POST /summarize` (résumé) ou `POST /ask` (question) crée un job et renvoie son id, puis l'extension interroge
 `GET /job/<id>` toutes les 2 s et affiche l'avancement (« Récupération des sous-titres… », « Transcription
 audio… 42 % », « Génération du résumé… »). Une transcription Whisper peut durer plusieurs minutes, donc une
 seule requête longue serait coupée par le navigateur.
@@ -133,6 +134,15 @@ Enregistre.
 Ouvre une vidéo YouTube (recharge la page avec **Ctrl+Shift+R** la première fois), puis clique sur
 **Résumer**, dans la rangée de boutons sous le titre. Un clic sur un timecode du résumé place la vidéo à ce moment.
 
+**Poser une question** : sous le résumé, écris ta question dans le champ « Pose une question sur la vidéo… »
+et valide avec Entrée. Le bouton **Poser une question** ouvre directement ce champ, sans passer par le résumé.
+Le LLM répond d'après le transcript, cite les timecodes (cliquables) et dit franchement quand l'information
+n'y figure pas. La conversation garde les 10 derniers échanges et repart de zéro quand tu changes de vidéo
+ou fermes la carte.
+
+Le proxy garde en mémoire le transcript des 8 dernières vidéos : après le résumé, les questions n'ont pas à
+refaire le téléchargement ni la transcription. Il est perdu au redémarrage du proxy.
+
 ## Configuration du proxy (`proxy/.env`)
 
 | Variable | Obligatoire | Défaut | Rôle |
@@ -217,6 +227,8 @@ YouTube change souvent : garde yt-dlp à jour avec `.venv/bin/pip install -U yt-
 - Seules les URLs YouTube sont acceptées ; l'URL est reconstruite à partir de l'ID de la vidéo avant d'appeler yt-dlp.
 - Le texte du résumé est affiché sans HTML (pas d'injection depuis la réponse du modèle).
 - Le transcript, le titre, la chaîne et l'URL de la vidéo sont envoyés au fournisseur LLM : choisis-le en conséquence.
+  Chaque question renvoie aussi le transcript et l'historique de la conversation (les API qui mettent en cache
+  le début des requêtes, comme DeepSeek, en réduisent le coût).
 
 ## Limites
 

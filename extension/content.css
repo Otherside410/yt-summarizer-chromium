@@ -1,12 +1,13 @@
-/* Même apparence que les boutons natifs de YouTube (pilule grise) */
-#ytsum-btn {
-  flex: none; align-self: center; margin: 0 8px;
-  height: 36px; padding: 0 16px; border: 0; border-radius: 18px;
+/* Boutons : même apparence que les boutons natifs de YouTube (pilule grise) */
+#ytsum-btns { flex: none; align-self: center; display: flex; gap: 8px; margin: 0 8px; }
+#ytsum-btns .ytsum-pill {
+  height: 36px; padding: 0 16px; border: 0; border-radius: 18px; white-space: nowrap;
   background: rgba(255, 255, 255, .1); color: #f1f1f1;
   font: 500 14px/36px Roboto, Arial, sans-serif; cursor: pointer;
 }
-#ytsum-btn:hover { background: rgba(255, 255, 255, .2); }
-#ytsum-btn:disabled { opacity: .5; cursor: wait; }
+#ytsum-btns .ytsum-pill:hover:not(:disabled) { background: rgba(255, 255, 255, .2); }
+#ytsum-btns .ytsum-pill:disabled { opacity: .5; cursor: wait; }
+
 /* Carte intégrée sous le titre, même look que la description de YouTube */
 #ytsum-panel {
   position: relative; box-sizing: border-box; width: 100%;
@@ -15,6 +16,7 @@
   font: 400 14px/20px Roboto, Arial, sans-serif;
 }
 #ytsum-panel .ytsum-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+#ytsum-panel .ytsum-body:empty { display: none; }
 #ytsum-panel .ytsum-error { color: #ff6b6b; }
 #ytsum-panel a.ytsum-ts { color: #3ea6ff; font-weight: 500; text-decoration: none; cursor: pointer; }
 #ytsum-panel a.ytsum-ts:hover { text-decoration: underline; }
@@ -23,6 +25,27 @@
   color: #aaa; font-size: 20px; line-height: 1; cursor: pointer;
 }
 #ytsum-panel .ytsum-close:hover { color: #fff; }
+
+/* Conversation : questions de l'utilisateur et réponses */
+#ytsum-panel .ytsum-chat:not(:empty) { margin-top: 12px; border-top: 1px solid rgba(255, 255, 255, .15); }
+#ytsum-panel .ytsum-entry { margin-top: 12px; }
+#ytsum-panel .ytsum-q { font-weight: 500; color: #fff; overflow-wrap: anywhere; }
+#ytsum-panel .ytsum-a { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#ytsum-panel .ytsum-ask { display: flex; gap: 8px; margin-top: 12px; }
+#ytsum-panel .ytsum-ask input {
+  flex: 1; min-width: 0; height: 36px; padding: 0 14px; box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, .2); border-radius: 18px;
+  background: rgba(0, 0, 0, .25); color: #f1f1f1; font: 400 14px Roboto, Arial, sans-serif; outline: none;
+}
+#ytsum-panel .ytsum-ask input:focus { border-color: #3ea6ff; }
+#ytsum-panel .ytsum-ask input:disabled { opacity: .5; }
+#ytsum-panel .ytsum-ask button {
+  height: 36px; padding: 0 16px; border: 0; border-radius: 18px;
+  background: #3ea6ff; color: #0f0f0f; font: 500 14px Roboto, Arial, sans-serif; cursor: pointer;
+}
+#ytsum-panel .ytsum-ask button:disabled { opacity: .5; cursor: wait; }
+
 /* Repli si la page YouTube a une structure inattendue */
 #ytsum-panel.ytsum-floating {
   position: fixed; right: 20px; bottom: 20px; z-index: 99999;

@@ -1,7 +1,11 @@
 const DEFAULTS = { proxyUrl: "http://127.0.0.1:8787", token: "", lang: "français", style: "bullets" };
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  const run = msg?.type === "start" ? start(msg.payload) : msg?.type === "poll" ? poll(msg.job) : null;
+  const run =
+    msg?.type === "start" ? start("/summarize", msg.payload)
+    : msg?.type === "ask" ? start("/ask", msg.payload)
+    : msg?.type === "poll" ? poll(msg.job)
+    : null;
   if (!run) return;
   run.then((data) => sendResponse({ ok: true, data })).catch((e) => sendResponse({ ok: false, error: String(e.message || e) }));
   return true; // réponse asynchrone
@@ -24,9 +28,9 @@ async function request(path, init = {}) {
   return { data, cfg };
 }
 
-async function start(payload) {
+async function start(path, payload) {
   const cfg = await chrome.storage.local.get(["lang", "style"]);
-  const { data } = await request("/summarize", {
+  const { data } = await request(path, {
     method: "POST",
     body: JSON.stringify({ ...payload, lang: cfg.lang || DEFAULTS.lang, style: cfg.style || DEFAULTS.style }),
   });
